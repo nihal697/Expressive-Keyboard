@@ -533,6 +533,7 @@ internal fun KeyboardScreen(
                 .padding(horizontal = settings.sidePaddingDp.dp, vertical = gap),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
+            if (settings.editBar && !settings.landscape) EditBar(state, actions, palette)
             // закреплённая панель функций — одна: если строку инструментов открыли в заголовке, вторая не нужна
             if (settings.pinnedTools && panel == ActivePanel.KEYBOARD && !state.toolbarOpen) {
                 Box(Modifier.fillMaxWidth().height((if (settings.landscape) settings.headerHeightDp - 8f else settings.headerHeightDp).dp), contentAlignment = Alignment.Center) {
@@ -549,11 +550,6 @@ internal fun KeyboardScreen(
             if (panel == ActivePanel.GIF_SEARCH) GifSearchBar(state, actions, palette, font)
             if (panel == ActivePanel.AI_WRITE || panel == ActivePanel.AI_PROMPT) AiWriteBar(state, actions, palette, font)
             if (panel == ActivePanel.SCRIPT_INPUT) ScriptInputBar(actions, palette, font)
-            // строка инструментов редактирования — прямо над клавишами, под полосой подсказок (как в ASK);
-            // не показываем, когда открыт menú инструментов в заголовке или активна другая панель
-            if (settings.editBar && !settings.landscape && panel == ActivePanel.KEYBOARD && !state.toolbarOpen) {
-                EditBar(state, actions, palette)
-            }
             Box(Modifier.fillMaxWidth().height(bodyHeight)) {
                 val targetBody = when (panel) {
                     ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS ->
