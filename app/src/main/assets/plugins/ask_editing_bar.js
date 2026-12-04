@@ -22,19 +22,17 @@
 
 var ROW_H = 40;
 var GAP = 2;
+// Exactly the ASK editing row from the screenshot, same order:
+// ←  ↑  ⇥(tab)  ⧉(copy)  [A](select all)  📋(paste)  ↓  →
 var TOOLS = [
-  { id: "home",       icon: "⇤", key: "home" },
-  { id: "end",        icon: "⇥", key: "end" },
-  { id: "left",       icon: "◀", key: "left" },
-  { id: "right",      icon: "▶", key: "right" },
-  { id: "up",         icon: "▲", key: "up" },
-  { id: "down",       icon: "▼", key: "down" },
-  { id: "select_all", icon: "⇶", key: "select_all" },
-  { id: "cut",        icon: "✂", key: "cut" },
+  { id: "left",       icon: "←", key: "left" },
+  { id: "up",         icon: "↑", key: "up" },
+  { id: "tab",        icon: "⇥", key: "tab" },
   { id: "copy",       icon: "⧉", key: "copy" },
+  { id: "select_all", icon: "A", key: "select_all", frame: true },
   { id: "paste",      icon: "📋", key: null },   // paste = latest clipboard entry, fallback to system paste
-  { id: "undo",       icon: "↶", key: "undo" },
-  { id: "redo",       icon: "↷", key: "redo" }
+  { id: "down",       icon: "↓", key: "down" },
+  { id: "right",      icon: "→", key: "right" }
 ];
 
 var rowY = -1;
@@ -79,12 +77,18 @@ function draw() {
   var n = TOOLS.length;
   var cw = kbW / n;
   for (var i = 0; i < n; i++) {
+    var cx = i * cw + cw / 2;
     if (pressed === i) {
       items.push({ type: "rect", x: i * cw + 2, y: rowY + 3, w: cw - 4, h: ROW_H - 6, color: accent, alpha: 0.95, radius: 8 });
     }
+    // select-all icon: letter A inside a selection frame (like the ASK screenshot)
+    if (TOOLS[i].frame) {
+      var fs = 22;
+      items.push({ type: "rect", x: cx - fs / 2, y: rowY + ROW_H / 2 - fs / 2, w: fs, h: fs, color: pressed === i ? onAccent : fg, stroke: 2.5, radius: 3 });
+    }
     items.push({
       type: "text",
-      x: i * cw + cw / 2,
+      x: cx,
       y: rowY + ROW_H / 2,
       text: TOOLS[i].icon,
       size: 20,
