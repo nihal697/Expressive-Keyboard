@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#1C1B1F</color>
+    <!-- FORK: distinct launcher-icon background so fork test builds are visible next to the original app -->
+    <color name="ic_launcher_background_fork">#B3261E</color>
 </resources>
