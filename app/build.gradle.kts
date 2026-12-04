@@ -30,6 +30,8 @@ android {
         }
         // в APK остаются только нужные языки ресурсов библиотек
         resourceConfigurations += listOf("ru", "en")
+        // FORK: icon placeholder — default keeps the original icon; fork build types override it below
+        manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
 
         // ключи GIF-сервисов — из local.properties (он не попадает в git): KLIPY_API_KEY=… и/или GIPHY_API_KEY=…
         val local = Properties().apply {
@@ -88,11 +90,19 @@ android {
             // FORK: real release key if provided, otherwise the shared fork key —
             // never the per-machine debug key, so CI builds can update each other
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("fork")
+            // FORK: distinguish test builds from the original app (label + red icon),
+            // while keeping the same applicationId + signature so updates install in place
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_fork"
+            resValue("string", "app_name", "EK fork (test)")
+            resValue("string", "ime_name", "EK fork (test)")
         }
         debug {
             // FORK: same applicationId as release (no .debug suffix) and the shared
             // fork key, so debug builds also update in place over release/fork builds
             signingConfig = signingConfigs.getByName("fork")
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_fork"
+            resValue("string", "app_name", "EK fork (test)")
+            resValue("string", "ime_name", "EK fork (test)")
             versionNameSuffix = "-debug"
             isDebuggable = true
         }
