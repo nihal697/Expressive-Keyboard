@@ -53,6 +53,18 @@ android {
             enableV2Signing = true
             enableV3Signing = true
         }
+        // FORK: one committed signing key for EVERY build type, so any APK built
+        // from this fork can update in place over any previously installed fork
+        // build (adb install -r works, no uninstall). Test key only — never use
+        // for real releases. Override via local.properties FORK_* if needed.
+        create("fork") {
+            storeFile = rootProject.file("signing/ek-fork.keystore")
+            storePassword = localProps.getProperty("FORK_STORE_PASSWORD", "ekfork2026")
+            keyAlias = localProps.getProperty("FORK_KEY_ALIAS", "ekfork")
+            keyPassword = localProps.getProperty("FORK_KEY_PASSWORD", "ekfork2026")
+            enableV2Signing = true
+            enableV3Signing = true
+        }
         if (releaseStore != null) create("release") {
             storeFile = releaseStore
             storePassword = localProps.getProperty("RELEASE_STORE_PASSWORD")
@@ -73,10 +85,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // FORK: real release key if provided, otherwise the shared fork key —
+            // never the per-machine debug key, so CI builds can update each other
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("fork")
         }
         debug {
-            applicationIdSuffix = ".debug"
+            // FORK: same applicationId as release (no .debug suffix) and the shared
+            // fork key, so debug builds also update in place over release/fork builds
+            signingConfig = signingConfigs.getByName("fork")
             versionNameSuffix = "-debug"
             isDebuggable = true
         }

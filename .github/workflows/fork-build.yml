@@ -34,15 +34,17 @@ jobs:
           yes | "$CMDTOOLS/sdkmanager" --licenses > /dev/null
           "$CMDTOOLS/sdkmanager" "platform-tools" "ndk;28.2.13676358"
 
-      - name: Build debug APK
+      - name: Build debug + release APKs (both signed with the shared fork key)
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug assembleRelease --stacktrace
 
-      - name: Upload debug APK
+      - name: Upload APKs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ek-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: ek-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
           if-no-files-found: error
