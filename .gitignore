@@ -24,3 +24,6 @@ AGENTS.md
 tools/video/out-*.mp4
 tools/video/chk*.png
 tools/video/render.log
+
+# fork test signing key IS committed on purpose (see signing/README.md)
+!signing/ek-fork.keystore
