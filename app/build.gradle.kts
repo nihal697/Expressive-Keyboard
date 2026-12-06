@@ -30,6 +30,8 @@ android {
         }
         // в APK остаются только нужные языки ресурсов библиотек
         resourceConfigurations += listOf("ru", "en")
+        // FORK: icon placeholder — default keeps the original icon; fork build types override it below
+        manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
 
         // ключи GIF-сервисов — из local.properties (он не попадает в git): KLIPY_API_KEY=… и/или GIPHY_API_KEY=…
         val local = Properties().apply {
@@ -53,6 +55,18 @@ android {
             enableV2Signing = true
             enableV3Signing = true
         }
+        // FORK: one committed signing key for EVERY build type, so any APK built
+        // from this fork can update in place over any previously installed fork
+        // build (adb install -r works, no uninstall). Test key only — never use
+        // for real releases. Override via local.properties FORK_* if needed.
+        create("fork") {
+            storeFile = rootProject.file("signing/ek-fork.keystore")
+            storePassword = localProps.getProperty("FORK_STORE_PASSWORD", "ekfork2026")
+            keyAlias = localProps.getProperty("FORK_KEY_ALIAS", "ekfork")
+            keyPassword = localProps.getProperty("FORK_KEY_PASSWORD", "ekfork2026")
+            enableV2Signing = true
+            enableV3Signing = true
+        }
         if (releaseStore != null) create("release") {
             storeFile = releaseStore
             storePassword = localProps.getProperty("RELEASE_STORE_PASSWORD")
@@ -73,11 +87,36 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // FORK: real release key if provided, otherwise the shared fork key —
+            // never the per-machine debug key, so CI builds can update each other
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("fork")
+            // FORK: distinguish test builds from the original app (label + red icon),
+            // while keeping the same applicationId + signature so updates install in place
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_fork"
+            resValue("string", "app_name", "EK fork (test)")
+            resValue("string", "ime_name", "EK fork (test)")
         }
         debug {
-            applicationIdSuffix = ".debug"
+            // FORK: same applicationId as release (no .debug suffix) and the shared
+            // fork key, so debug builds also update in place over release/fork builds
+            signingConfig = signingConfigs.getByName("fork")
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_fork"
+            resValue("string", "app_name", "EK fork (test)")
+            resValue("string", "ime_name", "EK fork (test)")
             versionNameSuffix = "-debug"
+            isDebuggable = true
+        }
+        // FORK: side-by-side build — installs NEXT TO the original author-signed app
+        // (own applicationId, so the original stays untouched), distinct label/icon,
+        // signed with the shared fork key so side-by-side updates install in place.
+        create("sideBySide") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".sbs"
+            signingConfig = signingConfigs.getByName("fork")
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_fork"
+            resValue("string", "app_name", "EK sbs (test)")
+            resValue("string", "ime_name", "EK sbs (test)")
+            versionNameSuffix = "-sbs"
             isDebuggable = true
         }
     }
