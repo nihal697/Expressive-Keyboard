@@ -34,10 +34,10 @@ jobs:
           yes | "$CMDTOOLS/sdkmanager" --licenses > /dev/null
           "$CMDTOOLS/sdkmanager" "platform-tools" "ndk;28.2.13676358"
 
-      - name: Build debug + release APKs (both signed with the shared fork key)
+      - name: Build debug + release + sideBySide APKs (all signed with the shared fork key)
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease --stacktrace
+          ./gradlew assembleDebug assembleRelease assembleSideBySide --stacktrace
 
       - name: Upload APKs
         if: always()
@@ -47,4 +47,5 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/sideBySide/*.apk
           if-no-files-found: error

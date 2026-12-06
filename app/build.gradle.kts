@@ -106,6 +106,19 @@ android {
             versionNameSuffix = "-debug"
             isDebuggable = true
         }
+        // FORK: side-by-side build — installs NEXT TO the original author-signed app
+        // (own applicationId, so the original stays untouched), distinct label/icon,
+        // signed with the shared fork key so side-by-side updates install in place.
+        create("sideBySide") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".sbs"
+            signingConfig = signingConfigs.getByName("fork")
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_fork"
+            resValue("string", "app_name", "EK sbs (test)")
+            resValue("string", "ime_name", "EK sbs (test)")
+            versionNameSuffix = "-sbs"
+            isDebuggable = true
+        }
     }
 
     compileOptions {
